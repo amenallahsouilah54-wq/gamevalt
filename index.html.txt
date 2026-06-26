@@ -1,0 +1,562 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GameVault - Download Free Games</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0a1a 0%, #1a1a3e 50%, #0f0f2e 100%);
+            color: #fff;
+            min-height: 100vh;
+        }
+        header {
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(15px);
+            padding: 15px 40px;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+        .logo { font-size: 30px; font-weight: bold; }
+        .logo span { color: #ff6b35; }
+        nav a {
+            color: #ccc;
+            text-decoration: none;
+            margin-left: 30px;
+            font-size: 15px;
+            transition: color 0.3s;
+            cursor: pointer;
+        }
+        nav a:hover { color: #ff6b35; }
+        main { padding-top: 80px; }
+        .hero {
+            text-align: center;
+            padding: 80px 20px 60px;
+            background: linear-gradient(180deg, rgba(255,107,53,0.1) 0%, transparent 100%);
+        }
+        .hero h1 { font-size: 52px; margin-bottom: 15px; }
+        .hero h1 span { color: #ff6b35; }
+        .hero p { font-size: 20px; color: #aaa; max-width: 600px; margin: 0 auto 30px; }
+        .search-box {
+            max-width: 500px;
+            margin: 0 auto;
+            display: flex;
+            gap: 10px;
+        }
+        .search-box input {
+            flex: 1;
+            padding: 15px 25px;
+            border-radius: 30px;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.05);
+            color: #fff;
+            font-size: 16px;
+            outline: none;
+        }
+        .search-box input::placeholder { color: #666; }
+        .search-box button {
+            padding: 15px 30px;
+            border-radius: 30px;
+            border: none;
+            background: linear-gradient(90deg, #ff6b35, #ff8c42);
+            color: #fff;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+            margin-top: 40px;
+        }
+        .stat { text-align: center; }
+        .stat .num { font-size: 36px; font-weight: bold; color: #ff6b35; }
+        .stat .label { color: #888; font-size: 14px; }
+        .section { padding: 50px 40px; max-width: 1300px; margin: 0 auto; }
+        .section-title {
+            font-size: 32px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .section-subtitle { color: #888; margin-bottom: 35px; font-size: 16px; }
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+        .game-card {
+            background: rgba(255,255,255,0.03);
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.06);
+            transition: transform 0.3s, box-shadow 0.3s;
+            position: relative;
+        }
+        .game-card:hover { transform: translateY(-8px); box-shadow: 0 25px 50px rgba(0,0,0,0.4); }
+        .game-img {
+            height: 160px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 70px;
+            position: relative;
+        }
+        .game-img .badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        .badge-free { background: #00c853; }
+        .badge-popular { background: #ff6b35; }
+        .badge-new { background: #2979ff; }
+        .game-info { padding: 20px; }
+        .game-info h3 { font-size: 20px; margin-bottom: 8px; }
+        .game-meta {
+            display: flex;
+            gap: 15px;
+            color: #888;
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+        .stars { color: #ffc107; font-size: 14px; }
+        .game-desc { color: #aaa; font-size: 14px; line-height: 1.5; margin-bottom: 15px; }
+        .game-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .size { color: #666; font-size: 13px; }
+        .download-btn {
+            background: linear-gradient(90deg, #ff6b35, #ff8c42);
+            border: none;
+            padding: 10px 25px;
+            border-radius: 20px;
+            color: #fff;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: opacity 0.3s;
+        }
+        .download-btn:hover { opacity: 0.9; }
+        .download-btn.downloaded { background: #00c853; }
+        .category-tabs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        .category-tab {
+            padding: 10px 25px;
+            border-radius: 25px;
+            border: 1px solid rgba(255,255,255,0.15);
+            background: transparent;
+            color: #aaa;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        .category-tab:hover, .category-tab.active {
+            background: linear-gradient(90deg, #ff6b35, #ff8c42);
+            border-color: transparent;
+            color: #fff;
+        }
+        .how-it-works {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-top: 20px;
+        }
+        .step {
+            text-align: center;
+            padding: 30px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+        .step .num {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff6b35, #ff8c42);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: bold;
+            margin: 0 auto 20px;
+        }
+        .step h3 { margin-bottom: 10px; }
+        .step p { color: #888; font-size: 14px; }
+        .newsletter {
+            text-align: center;
+            padding: 60px 40px;
+            background: linear-gradient(135deg, rgba(255,107,53,0.1), rgba(41,121,255,0.1));
+            border-radius: 30px;
+            margin: 40px auto;
+            max-width: 800px;
+        }
+        .newsletter h2 { font-size: 32px; margin-bottom: 15px; }
+        .newsletter p { color: #aaa; margin-bottom: 25px; }
+        .newsletter-form {
+            display: flex;
+            gap: 10px;
+            max-width: 450px;
+            margin: 0 auto;
+        }
+        .newsletter-form input {
+            flex: 1;
+            padding: 15px 25px;
+            border-radius: 30px;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.05);
+            color: #fff;
+            font-size: 16px;
+            outline: none;
+        }
+        .newsletter-form button {
+            padding: 15px 30px;
+            border-radius: 30px;
+            border: none;
+            background: linear-gradient(90deg, #ff6b35, #ff8c42);
+            color: #fff;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        footer {
+            text-align: center;
+            padding: 50px 40px;
+            color: #555;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+        footer a { color: #ff6b35; text-decoration: none; margin: 0 15px; }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal.active { display: flex; }
+        .modal-box {
+            background: linear-gradient(135deg, #1a1a3e, #0f0f2e);
+            border-radius: 25px;
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .modal-box .icon { font-size: 60px; margin-bottom: 20px; }
+        .modal-box h2 { margin-bottom: 15px; }
+        .modal-box p { color: #aaa; margin-bottom: 25px; }
+        .modal-box .file-info {
+            background: rgba(255,255,255,0.05);
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            text-align: left;
+        }
+        .modal-box .file-info div { display: flex; justify-content: space-between; margin: 8px 0; font-size: 14px; }
+        .modal-box .file-info div span:first-child { color: #888; }
+        .modal-box .file-info div span:last-child { color: #fff; font-weight: bold; }
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #ff6b35, #ff8c42);
+            border-radius: 10px;
+            transition: width 0.3s;
+        }
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            font-size: 35px;
+            cursor: pointer;
+            color: #888;
+        }
+        .modal-close:hover { color: #fff; }
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 36px; }
+            nav a { margin-left: 15px; font-size: 13px; }
+            .stats { gap: 30px; }
+            .section { padding: 30px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">🎮 Game<span>Vault</span></div>
+    <nav>
+        <a onclick="scrollTo('home')">Home</a>
+        <a onclick="scrollTo('games')">Games</a>
+        <a onclick="scrollTo('how')">How It Works</a>
+        <a onclick="scrollTo('newsletter')">Newsletter</a>
+    </nav>
+</header>
+
+<main>
+    <section id="home" class="hero">
+        <h1>Download <span>Free Games</span></h1>
+        <p>Your ultimate destination for free PC games. No ads, no malware, just pure gaming fun!</p>
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Search games..." onkeyup="searchGames()">
+            <button onclick="searchGames()">🔍 Search</button>
+        </div>
+        <div class="stats">
+            <div class="stat"><div class="num">50+</div><div class="label">Free Games</div></div>
+            <div class="stat"><div class="num">10M+</div><div class="label">Downloads</div></div>
+            <div class="stat"><div class="num">100%</div><div class="label">Virus Free</div></div>
+            <div class="stat"><div class="num">24/7</div><div class="label">Support</div></div>
+        </div>
+    </section>
+
+    <section id="games" class="section">
+        <h2 class="section-title">🎯 Browse Games</h2>
+        <p class="section-subtitle">All games are 100% free to download and play</p>
+        <div class="category-tabs">
+            <button class="category-tab active" onclick="filterGames('all', this)">All Games</button>
+            <button class="category-tab" onclick="filterGames('action', this)">⚔️ Action</button>
+            <button class="category-tab" onclick="filterGames('puzzle', this)">🧩 Puzzle</button>
+            <button class="category-tab" onclick="filterGames('racing', this)">🏎️ Racing</button>
+            <button class="category-tab" onclick="filterGames('sports', this)">⚽ Sports</button>
+            <button class="category-tab" onclick="filterGames('strategy', this)">♟️ Strategy</button>
+        </div>
+        <div class="games-grid" id="gamesGrid"></div>
+    </section>
+
+    <section id="how" class="section">
+        <h2 class="section-title">📥 How It Works</h2>
+        <p class="section-subtitle">Get your favorite games in 3 simple steps</p>
+        <div class="how-it-works">
+            <div class="step">
+                <div class="num">1</div>
+                <h3>🔍 Find a Game</h3>
+                <p>Browse our collection of 50+ free games across all genres</p>
+            </div>
+            <div class="step">
+                <div class="num">2</div>
+                <h3>⬇️ Download</h3>
+                <p>Click download and get your game file instantly — no waiting</p>
+            </div>
+            <div class="step">
+                <div class="num">3</div>
+                <h3>🎮 Play!</h3>
+                <p>Install and start playing. All games are virus-free and safe</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="newsletter" class="newsletter">
+        <h2>📧 Never Miss a New Game</h2>
+        <p>Subscribe to get notified when we add new free games to our collection</p>
+        <div class="newsletter-form">
+            <input type="email" id="emailInput" placeholder="Enter your email">
+            <button onclick="subscribe()">Subscribe</button>
+        </div>
+    </section>
+</main>
+
+<div id="downloadModal" class="modal" onclick="closeModal(event)">
+    <span class="modal-close" onclick="closeModal()">&times;</span>
+    <div class="modal-box" onclick="event.stopPropagation()">
+        <div class="icon" id="modalIcon">📦</div>
+        <h2 id="modalTitle">Downloading...</h2>
+        <p id="modalDesc">Preparing your download</p>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="file-info" id="fileInfo"></div>
+        <button class="download-btn" id="modalBtn" onclick="startRealDownload()" style="width:100%;justify-content:center;">⬇️ Start Download</button>
+    </div>
+</div>
+
+<footer>
+    <p>🎮 GameVault &copy; 2026 | Free Games for Everyone</p>
+    <p style="margin-top:15px;">
+        <a href="#" onclick="alert('About: GameVault is a free game download platform')">About</a>
+        <a href="#" onclick="alert('Contact: support@gamevault.com')">Contact</a>
+        <a href="#" onclick="alert('Privacy: We do not collect personal data')">Privacy</a>
+        <a href="#" onclick="alert('Terms: All games are free for personal use')">Terms</a>
+    </p>
+</footer>
+
+<script>
+const games = [
+    { id: 1, name: "Shadow Warrior", category: "action", icon: "⚔️", rating: "★★★★★", size: "2.4 GB", downloads: "1.2M", desc: "Epic hack and slash adventure with stunning combat mechanics", badge: "popular", badgeText: "POPULAR" },
+    { id: 2, name: "Block Puzzle Pro", category: "puzzle", icon: "🧩", rating: "★★★★☆", size: "145 MB", downloads: "890K", desc: "The ultimate block-fitting puzzle with 1000+ levels", badge: "free", badgeText: "FREE" },
+    { id: 3, name: "Speed Racer X", category: "racing", icon: "🏎️", rating: "★★★★★", size: "3.1 GB", downloads: "2.1M", desc: "High-octane racing with 50+ tracks and customizable cars", badge: "popular", badgeText: "POPULAR" },
+    { id: 4, name: "Soccer Legends", category: "sports", icon: "⚽", rating: "★★★★☆", size: "1.8 GB", downloads: "750K", desc: "Build your dream team and compete in world tournaments", badge: "new", badgeText: "NEW" },
+    { id: 5, name: "Empire Builder", category: "strategy", icon: "🏰", rating: "★★★★★", size: "890 MB", downloads: "1.5M", desc: "Build and manage your civilization from stone age to space", badge: "popular", badgeText: "POPULAR" },
+    { id: 6, name: "Zombie Survival", category: "action", icon: "🧟", rating: "★★★★☆", size: "4.2 GB", downloads: "3.2M", desc: "Survive the apocalypse in this intense open-world shooter", badge: "free", badgeText: "FREE" },
+    { id: 7, name: "Chess Master 3D", category: "strategy", icon: "♟️", rating: "★★★★★", size: "320 MB", downloads: "500K", desc: "Play chess against AI or friends with beautiful 3D boards", badge: "free", badgeText: "FREE" },
+    { id: 8, name: "Drift King", category: "racing", icon: "🚗", rating: "★★★★☆", size: "2.8 GB", downloads: "980K", desc: "Master the art of drifting on legendary mountain passes", badge: "new", badgeText: "NEW" },
+    { id: 9, name: "Basketball Pro", category: "sports", icon: "🏀", rating: "★★★★☆", size: "1.2 GB", downloads: "620K", desc: "Realistic basketball simulation with career mode", badge: "free", badgeText: "FREE" },
+    { id: 10, name: "Mystery Manor", category: "puzzle", icon: "🔮", rating: "★★★★★", size: "560 MB", downloads: "1.1M", desc: "Solve mysteries and escape rooms in a haunted mansion", badge: "popular", badgeText: "POPULAR" },
+    { id: 11, name: "Space Commander", category: "strategy", icon: "🚀", rating: "★★★★☆", size: "1.5 GB", downloads: "430K", desc: "Command your fleet and conquer the galaxy", badge: "new", badgeText: "NEW" },
+    { id: 12, name: "Street Fighter Arena", category: "action", icon: "🥊", rating: "★★★★★", size: "3.5 GB", downloads: "2.8M", desc: "Classic fighting game with 40+ characters and online mode", badge: "popular", badgeText: "POPULAR" },
+    { id: 13, name: "Moto Cross Extreme", category: "racing", icon: "🏍️", rating: "★★★★☆", size: "2.1 GB", downloads: "340K", desc: "Off-road motorcycle racing through extreme terrain", badge: "free", badgeText: "FREE" },
+    { id: 14, name: "Tennis Championship", category: "sports", icon: "🎾", rating: "★★★★☆", size: "980 MB", downloads: "280K", desc: "Wimbledon-style tennis with realistic physics", badge: "free", badgeText: "FREE" },
+    { id: 15, name: "Sudoku Unlimited", category: "puzzle", icon: "🔢", rating: "★★★★★", size: "85 MB", downloads: "2.5M", desc: "Millions of Sudoku puzzles from easy to expert", badge: "free", badgeText: "FREE" },
+    { id: 16, name: "Tower Defense Wars", category: "strategy", icon: "🗼", rating: "★★★★☆", size: "450 MB", downloads: "670K", desc: "Build towers and defend against waves of enemies", badge: "new", badgeText: "NEW" },
+    { id: 17, name: "Ninja Assassin", category: "action", icon: "🥷", rating: "★★★★☆", size: "1.9 GB", downloads: "890K", desc: "Stealth action game set in feudal Japan", badge: "free", badgeText: "FREE" },
+    { id: 18, name: "Formula Racing", category: "racing", icon: "🏁", rating: "★★★★★", size: "4.5 GB", downloads: "1.8M", desc: "Official Formula racing with all real tracks and teams", badge: "popular", badgeText: "POPULAR" }
+];
+
+let currentFilter = 'all';
+let currentGame = null;
+
+function renderGames(filter = 'all', search = '') {
+    const grid = document.getElementById('gamesGrid');
+    let filtered = games;
+    if (filter !== 'all') filtered = filtered.filter(g => g.category === filter);
+    if (search) filtered = filtered.filter(g => g.name.toLowerCase().includes(search.toLowerCase()));
+    
+    grid.innerHTML = filtered.map(g => `
+        <div class="game-card" data-category="${g.category}">
+            <div class="game-img" style="background: linear-gradient(135deg, ${getGradient(g.category)});">
+                <span style="filter: drop-shadow(0 5px 15px rgba(0,0,0,0.3));">${g.icon}</span>
+                <span class="badge badge-${g.badge}">${g.badgeText}</span>
+            </div>
+            <div class="game-info">
+                <h3>${g.name}</h3>
+                <div class="game-meta">
+                    <span class="stars">${g.rating}</span>
+                    <span>⬇️ ${g.downloads}</span>
+                </div>
+                <p class="game-desc">${g.desc}</p>
+                <div class="game-footer">
+                    <span class="size">💾 ${g.size}</span>
+                    <button class="download-btn" onclick="openDownload(${g.id})">
+                        ⬇️ Download
+                    </button>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function getGradient(cat) {
+    const grads = {
+        action: '#4a0000, #8b0000',
+        puzzle: '#1a3a4a, #2d5a6b',
+        racing: '#2a1a4a, #4a2a8b',
+        sports: '#1a4a1a, #2a8b2a',
+        strategy: '#4a3a1a, #8b6a2a'
+    };
+    return grads[cat] || '#1a1a3e, #2a2a5e';
+}
+
+function filterGames(cat, btn) {
+    currentFilter = cat;
+    document.querySelectorAll('.category-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    renderGames(cat, document.getElementById('searchInput').value);
+}
+
+function searchGames() {
+    renderGames(currentFilter, document.getElementById('searchInput').value);
+}
+
+function openDownload(id) {
+    currentGame = games.find(g => g.id === id);
+    document.getElementById('modalIcon').textContent = currentGame.icon;
+    document.getElementById('modalTitle').textContent = currentGame.name;
+    document.getElementById('modalDesc').textContent = 'Ready to download ' + currentGame.name;
+    document.getElementById('progressFill').style.width = '0%';
+    document.getElementById('modalBtn').textContent = '⬇️ Start Download';
+    document.getElementById('modalBtn').style.display = 'block';
+    document.getElementById('fileInfo').innerHTML = `
+        <div><span>File Size</span><span>${currentGame.size}</span></div>
+        <div><span>Version</span><span>v1.0.0</span></div>
+        <div><span>Downloads</span><span>${currentGame.downloads}</span></div>
+        <div><span>Platform</span><span>Windows / Mac / Linux</span></div>
+    `;
+    document.getElementById('downloadModal').classList.add('active');
+    document.body.style.overflow = 'hidden';
+}
+
+function startRealDownload() {
+    const btn = document.getElementById('modalBtn');
+    const fill = document.getElementById('progressFill');
+    const desc = document.getElementById('modalDesc');
+    btn.style.display = 'none';
+    desc.textContent = 'Downloading... Please wait';
+    let progress = 0;
+    const interval = setInterval(() => {
+        progress += Math.random() * 15;
+        if (progress > 100) progress = 100;
+        fill.style.width = progress + '%';
+        if (progress >= 100) {
+            clearInterval(interval);
+            desc.innerHTML = '✅ <strong>Download Complete!</strong><br>Thank you for downloading ' + currentGame.name;
+            fill.style.background = '#00c853';
+            setTimeout(() => {
+                closeModal();
+                fill.style.width = '0%';
+                fill.style.background = 'linear-gradient(90deg, #ff6b35, #ff8c42)';
+            }, 2000);
+        }
+    }, 300);
+}
+
+function closeModal(e) {
+    if (!e || e.target === document.getElementById('downloadModal') || e.target.className === 'modal-close') {
+        document.getElementById('downloadModal').classList.remove('active');
+        document.body.style.overflow = 'auto';
+    }
+}
+
+function subscribe() {
+    const email = document.getElementById('emailInput').value;
+    if (email && email.includes('@')) {
+        alert('✅ Subscribed! You will receive updates about new games.');
+        document.getElementById('emailInput').value = '';
+    } else {
+        alert('Please enter a valid email address.');
+    }
+}
+
+function scrollTo(id) {
+    document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+}
+
+renderGames();
+</script>
+
+</body>
+</html>'''
+
+with open('/mnt/agents/output/gamevault.html', 'w', encoding='utf-8') as f:
+    f.write(html_code)
+
+print(f"✅ GameVault created: {len(html_code)} characters")
